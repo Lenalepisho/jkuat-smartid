@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}JKUAT Smart ID{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<link rel="icon" href="{% static 'img/jkuat_logo.png' %}">
+</head><body>
+{% if user.is_authenticated %}
+<nav class="nav">
+  <a class="brand" href="{% url 'dashboard' %}">
+    <img src="{% static 'img/jkuat_logo.png' %}" alt="JKUAT">
+    <span>JKUAT Smart ID</span>
+  </a>
+  <a class="link" href="{% url 'dashboard' %}">Dashboard</a>
+  <a class="link" href="{% url 'my_id' %}">My ID</a>
+  {% if user.role == 'ict_manager' %}
+    <a class="link" href="{% url 'students_list' %}">Students</a>
+    <a class="link" href="{% url 'staff_list' %}">Staff</a>
+  {% endif %}
+  {% if user.role == 'ict_manager' or user.role == 'registrar' or user.role == 'hospital' or user.role == 'dean' %}
+    <a class="link" href="{% url 'scanner' %}">Scan QR</a>
+  {% endif %}
+  <span class="spacer"></span>
+  <span class="role-pill">{{ user.get_role_display }}</span>
+  <a class="link" href="{% url 'logout' %}">Logout</a>
+</nav>
+{% endif %}
+{% if messages %}
+  <div class="container">
+    {% for m in messages %}<div class="alert error">{{ m }}</div>{% endfor %}
+  </div>
+{% endif %}
+{% block content %}{% endblock %}
+{% block scripts %}{% endblock %}
+</body></html>

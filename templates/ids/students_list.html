@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <h1 style="font-size:20px">Students</h1>
+    <a class="btn btn-gold" href="{% url 'student_create' %}">+ New Student ID</a>
+  </div>
+  <table>
+    <thead><tr><th>Reg No</th><th>Name</th><th>Course</th><th>Year</th><th>Valid until</th><th></th></tr></thead>
+    <tbody>
+      {% for o in objects %}
+      <tr>
+        <td>{{ o.reg_number }}</td><td>{{ o.full_name }}</td><td>{{ o.course }}</td>
+        <td>{{ o.year_of_study }}</td><td>{{ o.valid_until|date:"Y-m-d" }}</td>
+        <td>
+          <a href="{% url 'student_update' o.pk %}">Edit</a> ·
+          <a href="{% url 'student_delete' o.pk %}" style="color:#c53030">Delete</a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" style="text-align:center;color:var(--text-light)">No students yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

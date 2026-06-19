@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Login — JKUAT Smart ID{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="logo-block">
+    <img src="{% static 'img/jkuat_logo.png' %}" alt="JKUAT">
+    <h1>JKUAT Smart ID</h1>
+    <p>Jomo Kenyatta University</p>
+    <div class="gold-bar"></div>
+  </div>
+  <div class="card">
+    <h2>Sign in</h2>
+    <p class="sub">Use your university account credentials.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input id="username" name="username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+    <p style="margin-top:1rem;font-size:13px;text-align:center">
+      No account? <a href="{% url 'register' %}">Register</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

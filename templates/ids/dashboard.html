@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <h1 style="font-size:22px;margin-bottom:1rem">Welcome, {{ user.first_name|default:user.username }}</h1>
+  <div class="grid grid-3">
+    <div class="stat"><div class="label">Students on file</div><div class="value">{{ students_count }}</div></div>
+    <div class="stat"><div class="label">Staff on file</div><div class="value">{{ staff_count }}</div></div>
+    <div class="stat"><div class="label">Your role</div><div class="value" style="font-size:18px">{{ user.get_role_display }}</div></div>
+  </div>
+
+  <h2 style="margin:1.5rem 0 .75rem;font-size:16px">Recent scans</h2>
+  <table>
+    <thead><tr><th>When</th><th>By</th><th>Payload</th><th>Location</th><th>OK</th></tr></thead>
+    <tbody>
+    {% for s in recent_scans %}
+      <tr><td>{{ s.timestamp|date:"Y-m-d H:i" }}</td><td>{{ s.scanned_by }}</td>
+          <td>{{ s.payload }}</td><td>{{ s.location|default:"—" }}</td>
+          <td>{% if s.success %}✅{% else %}❌{% endif %}</td></tr>
+    {% empty %}
+      <tr><td colspan="5" style="text-align:center;color:var(--text-light)">No scans yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

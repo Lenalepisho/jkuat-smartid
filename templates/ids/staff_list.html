@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <h1 style="font-size:20px">Staff</h1>
+    <a class="btn btn-gold" href="{% url 'staff_create' %}">+ New Staff ID</a>
+  </div>
+  <table>
+    <thead><tr><th>PF No</th><th>Name</th><th>Department</th><th></th></tr></thead>
+    <tbody>
+      {% for o in objects %}
+      <tr>
+        <td>{{ o.pf_number }}</td><td>{{ o.full_name }}</td><td>{{ o.department }}</td>
+        <td>
+          <a href="{% url 'staff_update' o.pk %}">Edit</a> ·
+          <a href="{% url 'staff_delete' o.pk %}" style="color:#c53030">Delete</a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="4" style="text-align:center;color:var(--text-light)">No staff yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

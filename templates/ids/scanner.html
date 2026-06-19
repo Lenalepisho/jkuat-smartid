@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width:640px">
+  <h1 style="font-size:20px;margin-bottom:.5rem">Scan ID QR</h1>
+  <p style="color:var(--text-light);font-size:13px;margin-bottom:1rem">
+    Point the camera at the QR code on a student or staff ID card.
+  </p>
+  <div id="reader"></div>
+  <div id="result" class="scan-result"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/html5-qrcode" defer></script>
+<script>
+function getCookie(name){
+  const v=`; ${document.cookie}`.split(`; ${name}=`);
+  if(v.length===2) return v.pop().split(';').shift();
+}
+window.addEventListener('load', () => {
+  const result = document.getElementById('result');
+  const scanner = new Html5Qrcode("reader");
+  const config = { fps: 10, qrbox: 250 };
+
+  const onScan = async (text) => {
+    scanner.pause(true);
+    try{
+      const r = await fetch('/api/scan/', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+        credentials:'same-origin',
+        body: JSON.stringify({payload:text, location:'Gate'})
+      });
+      if(!r.ok){
+        result.innerHTML = `<div class="alert error">Unknown or invalid QR.</div>`;
+      } else {
+        const d = await r.json();
+        result.innerHTML = renderCard(d);
+      }
+    }catch(e){
+      result.innerHTML = `<div class="alert error">Network error.</div>`;
+    }
+    setTimeout(()=>scanner.resume(), 1500);
+  };
+  scanner.start({ facingMode:"environment" }, config, onScan).catch(err=>{
+    result.innerHTML = `<div class="alert error">Camera error: ${err}</div>`;
+  });
+});
+
+function renderCard(d){
+  const photo = d.photo_url ? `<img src="${d.photo_url}" style="width:100%;height:100%;object-fit:cover">` : '';
+  const rows = d.kind === 'student'
+    ? `<div class="row"><b>Reg No:</b> ${d.reg_number}</div>
+       <div class="row"><b>Nat. ID:</b> ${d.national_id}</div>
+       <div class="row"><b>Course:</b> ${d.course}</div>
+       <div class="row"><b>Year:</b> ${d.year_of_study}</div>
+       <div class="row"><b>Valid until:</b> ${d.valid_until}</div>`
+    : `<div class="row"><b>Nat. ID:</b> ${d.national_id}</div>
+       <div class="row"><b>PF No:</b> ${d.pf_number}</div>
+       <div class="row"><b>Dept:</b> ${d.department}</div>`;
+  return `<div class="id-card" style="margin-top:1rem">
+    <div class="id-header"><div><h3>${d.kind.toUpperCase()} VERIFIED</h3><p>JKUAT Smart ID</p></div></div>
+    <div class="id-gold"></div>
+    <div class="id-body">
+      <div class="id-photo">${photo}</div>
+      <div class="id-info"><div class="name">${d.full_name}</div>${rows}</div>
+    </div></div>`;
+}
+</script>
+{% endblock %}

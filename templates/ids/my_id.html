@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% load static %}
+{% block content %}
+<div class="container">
+  {% if not card %}
+    <p>You don't have an ID card on file yet. Please contact ICT.</p>
+  {% else %}
+    <div class="id-card">
+      <div class="id-header">
+        <img src="{% static 'img/jkuat_logo.png' %}" alt="JKUAT">
+        <div><h3>JOMO KENYATTA UNIVERSITY</h3><p>of Agriculture & Technology</p></div>
+      </div>
+      <div class="id-gold"></div>
+      <div class="id-body">
+        <div class="id-photo">{% if card.photo %}<img src="{{ card.photo.url }}" alt="">{% endif %}</div>
+        <div class="id-info">
+          <div class="name">{{ card.full_name }}</div>
+          {% if kind == 'student' %}
+            <div class="row"><b>Reg No:</b> {{ card.reg_number }}</div>
+            <div class="row"><b>Nat. ID:</b> {{ card.national_id }}</div>
+            <div class="row"><b>Course:</b> {{ card.course }}</div>
+            <div class="row"><b>Faculty:</b> {{ card.faculty }}</div>
+            <div class="row"><b>Year:</b> {{ card.year_of_study }}</div>
+          {% else %}
+            <div class="row"><b>Nat. ID:</b> {{ card.national_id }}</div>
+            <div class="row"><b>PF No:</b> {{ card.pf_number }}</div>
+            <div class="row"><b>Dept:</b> {{ card.department }}</div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="id-footer">
+        {% if card.qr_code %}<img src="{{ card.qr_code.url }}" alt="QR">{% endif %}
+        <div class="meta">
+          Issued {{ card.issue_date|date:"Y-m-d" }}<br>
+          {% if kind == 'student' %}Valid until {{ card.valid_until|date:"Y-m-d" }}{% else %}No expiry{% endif %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
